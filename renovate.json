@@ -9,6 +9,11 @@
   ],
   "assignees": ["wortellen"],
   "rebaseWhen": "behind-base-branch",
+
+  "automergeType": "pr",
+  "automergeStrategy": "squash",
+  "platformAutomerge": false,
+
   "forkProcessing": "enabled",
   "baseBranchPatterns": [
     "main"
@@ -45,6 +50,11 @@
       "matchManagers": ["helm-values"],
       "matchPackageNames": ["ghcr.io/netcracker/**"],
       "enabled": false
+    },
+    {
+      "description": ["Automerge non-major updates after all checks pass; major updates still need a manual review"],
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest", "pinDigest"],
+      "automerge": true
     }
   ]
 }
