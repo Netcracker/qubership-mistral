@@ -3,27 +3,54 @@
     {
       "name": "qubership-mistral-operator-img",
       "file": "operator/Dockerfile",
-      "context": "operator"
+      "context": "operator",
+      "changeset": [
+        "operator/Dockerfile",
+        "operator/build/",
+        "operator/src/"
+      ]
     },
     {
       "name": "qubership-mistral-operator-transfer-img",
       "file": "operator/docker-transfer/Dockerfile",
-      "context": "."
+      "context": ".",
+      "changeset": [
+        "operator/docker-transfer/",
+        "operator/deployments/charts/"
+      ]
     },
     {
       "name": "qubership-mistral-operator-bluegreen-agent-img",
       "file": "operator/bluegreen-agent/Dockerfile",
-      "context": "operator/bluegreen-agent"
+      "context": "operator/bluegreen-agent",
+      "changeset": [
+        "operator/bluegreen-agent/"
+      ]
     },
     {
       "name": "qubership-mistral",
       "file": "Dockerfile",
-      "context": "."
+      "context": ".",
+      "changeset": [
+        "Dockerfile",
+        ".dockerignore",
+        "mistral/",
+        "config/",
+        "etc/",
+        "requirements.txt",
+        "nc_requirements.txt",
+        "setup.py",
+        "setup.cfg",
+        "opensource_version.py"
+      ]
     },
     {
       "name": "qubership-mistral-tests",
       "file": "tests/robot/Dockerfile",
-      "context": "tests/robot"
+      "context": "tests/robot",
+      "changeset": [
+        "tests/robot/"
+      ]
     }
   ],
   "platforms": "linux/amd64"

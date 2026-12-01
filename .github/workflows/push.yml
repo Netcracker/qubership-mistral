@@ -1,13 +1,9 @@
 name: Build Artifacts
 on:
+  # Branch and PR builds live in dev_build.yml (selective, only changed components).
+  # This workflow builds ALL components: on a manually created release or on demand.
   release:
     types: [created]
-  push:
-    branches:
-      - "**"
-  pull_request:
-    branches:
-      - "**"
   workflow_dispatch:
     inputs:
       publish_docker:
