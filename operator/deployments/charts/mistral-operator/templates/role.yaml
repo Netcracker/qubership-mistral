@@ -9,6 +9,7 @@ rules:
   resources:
   - mistralservices
   - mistralservices/status
+  - mistralservices/finalizers
   verbs:
   - create
   - get
