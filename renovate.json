@@ -13,6 +13,9 @@
   "baseBranchPatterns": [
     "main"
   ],
+  "ignorePaths": [
+    "tools/docker/**"
+  ],
   "packageRules": [
     {
       "description": ["Keep setuptools below 82: it removed pkg_resources, which mistral-lib 3.0.0 needs"],
