@@ -1,3 +1,4 @@
+# Package the Mistral blue-green transition agent.
 FROM python:3.10.21-alpine3.24@sha256:8d62622e4ad0e5adfd01efecd25a0a5ea571a22aaaeff481796ce10828d46504
 
 WORKDIR /app
