@@ -1,16 +1,12 @@
-# Registry and mirror overrides for internal builds. The defaults are the public
+# Pip index overrides for internal builds. The defaults are the public
 # upstreams, so `docker build .` without arguments is unchanged. Base images are
 # resolved through the Docker daemon registry mirror and stay literal here.
 #
 # Internal build example:
 #   docker build \
-#     --build-arg APK_MAIN_REPO=<mirror>/alpine/v3.24/main \
-#     --build-arg APK_COMMUNITY_REPO=<mirror>/alpine/v3.24/community \
 #     --build-arg PIP_INDEX_URL=<mirror>/api/pypi/simple \
 #     --build-arg PIP_TRUSTED_HOST=<mirror-host> \
 #     -t qubership-mistral-operator .
-ARG APK_MAIN_REPO=https://dl-cdn.alpinelinux.org/alpine/v3.24/main
-ARG APK_COMMUNITY_REPO=https://dl-cdn.alpinelinux.org/alpine/v3.24/community
 ARG PIP_INDEX_URL=https://pypi.org/simple
 ARG PIP_EXTRA_INDEX_URL
 ARG PIP_TRUSTED_HOST
@@ -34,30 +30,9 @@ RUN pip install --no-cache-dir --upgrade pip==25.3 wheel && \
 
 FROM python:3.10.21-alpine3.24@sha256:8d62622e4ad0e5adfd01efecd25a0a5ea571a22aaaeff481796ce10828d46504
 
-ARG APK_MAIN_REPO
-ARG APK_COMMUNITY_REPO
-ARG PIP_INDEX_URL
-ARG PIP_EXTRA_INDEX_URL
-ARG PIP_TRUSTED_HOST
-
-ENV PIP_INDEX_URL=${PIP_INDEX_URL} \
-    PIP_EXTRA_INDEX_URL=${PIP_EXTRA_INDEX_URL} \
-    PIP_TRUSTED_HOST=${PIP_TRUSTED_HOST}
-
 ENV WORKDIR=/opt/operator/ \
     USER_UID=1001 \
     USER_NAME=mistral-operator
-
-RUN printf '%s\n%s\n' "${APK_MAIN_REPO}" "${APK_COMMUNITY_REPO}" > /etc/apk/repositories
-
-
-
-# hadolint ignore=DL3008, DL3009, DL3018
-# RUN apk update && \
-#     apk add --no-cache \
-#       expat=2.4.3-r0
-
-RUN apk update && apk upgrade --no-cache
 
 COPY build/requirements.txt requirements.txt
 COPY build/user_setup /usr/local/bin
