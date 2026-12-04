@@ -29,6 +29,12 @@
       "allowedVersions": "<82"
     },
     {
+      "description": ["Keep oslo.context below 6.5: 6.5.0+ requires Python >=3.11 and the images build on Python 3.10"],
+      "matchPackageNames": ["oslo.context"],
+      "matchFileNames": ["nc_requirements.txt"],
+      "allowedVersions": "<6.5"
+    },
+    {
       "description": ["Skip our own images in Helm chart values: the release pipeline rewrites their tags and cannot handle pinned digests"],
       "matchManagers": ["helm-values"],
       "matchPackageNames": ["ghcr.io/netcracker/**"],
