@@ -105,7 +105,7 @@ jobs:
           echo "platforms=$(jq -c '.platforms' "${config}")" >> "${GITHUB_OUTPUT}"
 
       - name: Create tags for images
-        uses: netcracker/qubership-workflow-hub/actions/metadata-action@8b1f50086b028c0ad22dafd33352e2166189b742 # v2.7.0
+        uses: netcracker/qubership-workflow-hub/actions/metadata-action@cf536587a99a23b3614aa4db4bdbf13cf36059b6 # v2.8.3
         id: meta
         with:
           default-template: "{{ref-name}}"
@@ -127,7 +127,7 @@ jobs:
         component: ${{ fromJson(needs.prepare.outputs.components) }}
     steps:
       - name: Docker
-        uses: netcracker/qubership-workflow-hub/actions/docker-action@8d542a426ce561c7dce745f6b9cee068d1d7e101 # v2.0.10
+        uses: netcracker/qubership-workflow-hub/actions/docker-action@cf536587a99a23b3614aa4db4bdbf13cf36059b6 # v2.8.3
         with:
           ref: ${{ github.ref }}
           # PRs (may come from forks) and bot branches are built but never pushed
