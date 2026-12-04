@@ -37,7 +37,10 @@ If Mistral is installed to the cloud with security restrictions and/or a deploy 
   - apiGroups:
     - netcracker.com
     resources:
-    - "*"
+    - mistralservices
+    - mistralservices/status
+    - mistralservices/finalizers
+    - sitemanagers
     verbs:
     - create
     - get
