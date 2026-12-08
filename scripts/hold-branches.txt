@@ -1,0 +1,16 @@
+# One block per project. The name is flush left and ends with a colon.
+# url, label, and branches are indented under that name.
+#
+# --repo <name> is optional here; it defaults to this repository's directory name.
+# With no --branch, every branch under that name is used.
+# url is the GitHub repository the pull requests go to. No local clone is used.
+# A branch may set target: <branch> under its name to use that base. Without it, the base is main.
+
+qubership-mistral-test-repo:
+  url: https://github.com/sachinnay/qubership-mistral-test-repo
+  label: breaking-change
+  branches:
+    - hold/oslo-context-6.6.0
+    # target: is only for a scenario that must reproduce a PR made against an older base.
+    # - hold/older-base-example:
+    #     target: target/older-base-example
