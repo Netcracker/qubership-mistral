@@ -47,7 +47,7 @@
     {
       "name": "qubership-mistral-21",
       "file": "mistral21/Dockerfile",
-      "context": "mistral21",
+      "context": ".",
       "changeset": [
         "mistral21/"
       ]

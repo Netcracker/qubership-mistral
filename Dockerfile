@@ -30,7 +30,8 @@ COPY . /repo
 RUN BRANCH=$(git rev-parse --abbrev-ref HEAD) && \
     ID=$(git rev-parse HEAD) && \
     COMMIT_DATE=$(date) && \
-    echo "{ \"git\": { \"branch\": \"$BRANCH\", \"id\": \"$ID\", \"time\": \"$COMMIT_DATE\" }}" > /repo/version.json
+    printf '{"git": {"branch": "%s", "id": "%s", "time": "%s"}, "mistral": {"version": "22.0.0"}}\n' \
+        "$BRANCH" "$ID" "$COMMIT_DATE" > /repo/version.json
 
 FROM python:3.10.21-alpine3.24@sha256:8d62622e4ad0e5adfd01efecd25a0a5ea571a22aaaeff481796ce10828d46504 AS wheelhouse
 

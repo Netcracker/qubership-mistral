@@ -15,6 +15,9 @@ ARG PIP_INDEX_URL=https://pypi.org/simple
 ARG PIP_EXTRA_INDEX_URL
 ARG PIP_TRUSTED_HOST
 
+# The build context of this image is the repository root, so .git is available and
+# the metadata is read from git. This stage is discarded; only version.json is
+# copied out of it, and the final stage copies mistral21/ exclusively.
 FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS gitmeta
 
 ARG APK_MAIN_REPO
@@ -30,7 +33,8 @@ COPY . /repo
 RUN BRANCH=$(git rev-parse --abbrev-ref HEAD) && \
     ID=$(git rev-parse HEAD) && \
     COMMIT_DATE=$(date) && \
-    echo "{ \"git\": { \"branch\": \"$BRANCH\", \"id\": \"$ID\", \"time\": \"$COMMIT_DATE\" }}" > /repo/version.json
+    printf '{"git": {"branch": "%s", "id": "%s", "time": "%s"}, "mistral": {"version": "21.0.0"}}\n' \
+        "$BRANCH" "$ID" "$COMMIT_DATE" > /repo/version.json
 
 FROM python:3.10.21-alpine3.24@sha256:8d62622e4ad0e5adfd01efecd25a0a5ea571a22aaaeff481796ce10828d46504 AS wheelhouse
 
@@ -62,7 +66,7 @@ RUN apk add --no-cache \
     librdkafka-dev
 
 WORKDIR /wheels
-COPY requirements.txt nc_requirements-21.txt /tmp/
+COPY mistral21/requirements.txt mistral21/nc_requirements-21.txt /tmp/
 RUN python --version && pip --version && \
     pip install --no-cache-dir --upgrade pip==25.3 wheel && \
     pip wheel --no-cache-dir -r /tmp/requirements.txt    -w /wheels && \
@@ -147,11 +151,11 @@ RUN printf '%s\n%s\n' "${APK_MAIN_REPO}" "${APK_COMMUNITY_REPO}" > /etc/apk/repo
     postgresql18-client
 
 WORKDIR $CONFIGS_HOME
-COPY . $MISTRAL_HOME
+COPY mistral21/ $MISTRAL_HOME
 
 COPY --from=gitmeta /repo/version.json /opt/mistral/version.json
 
-COPY requirements.txt nc_requirements-21.txt ./
+COPY mistral21/requirements.txt mistral21/nc_requirements-21.txt ./
 COPY --from=wheelhouse /wheels /wheels
 RUN pip install --no-cache-dir --upgrade pip==25.3 wheel && \
     pip install --no-cache-dir --no-index --find-links=/wheels -r requirements.txt && \
