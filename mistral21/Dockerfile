@@ -1,8 +1,29 @@
+# Registry and mirror overrides for internal builds. The defaults are the public
+# upstreams, so `docker build .` without arguments is unchanged. Base images are
+# resolved through the Docker daemon registry mirror and stay literal here.
+#
+# Internal build example:
+#   docker build \
+#     --build-arg APK_MAIN_REPO=<mirror>/alpine/v3.24/main \
+#     --build-arg APK_COMMUNITY_REPO=<mirror>/alpine/v3.24/community \
+#     --build-arg PIP_INDEX_URL=<mirror>/api/pypi/simple \
+#     --build-arg PIP_TRUSTED_HOST=<mirror-host> \
+#     -t qubership-mistral .
+ARG APK_MAIN_REPO=https://dl-cdn.alpinelinux.org/alpine/v3.24/main
+ARG APK_COMMUNITY_REPO=https://dl-cdn.alpinelinux.org/alpine/v3.24/community
+ARG PIP_INDEX_URL=https://pypi.org/simple
+ARG PIP_EXTRA_INDEX_URL
+ARG PIP_TRUSTED_HOST
+
 FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS gitmeta
+
+ARG APK_MAIN_REPO
+ARG APK_COMMUNITY_REPO
 
 WORKDIR /repo
 
-RUN apk add --no-cache git
+RUN printf '%s\n%s\n' "${APK_MAIN_REPO}" "${APK_COMMUNITY_REPO}" > /etc/apk/repositories && \
+    apk add --no-cache git
 
 COPY . /repo
 
@@ -13,10 +34,19 @@ RUN BRANCH=$(git rev-parse --abbrev-ref HEAD) && \
 
 FROM python:3.10.21-alpine3.24@sha256:8d62622e4ad0e5adfd01efecd25a0a5ea571a22aaaeff481796ce10828d46504 AS wheelhouse
 
+ARG APK_MAIN_REPO
+ARG APK_COMMUNITY_REPO
+ARG PIP_INDEX_URL
+ARG PIP_EXTRA_INDEX_URL
+ARG PIP_TRUSTED_HOST
+
+ENV PIP_INDEX_URL=${PIP_INDEX_URL} \
+    PIP_EXTRA_INDEX_URL=${PIP_EXTRA_INDEX_URL} \
+    PIP_TRUSTED_HOST=${PIP_TRUSTED_HOST}
+
 RUN python --version && pip --version
 
-RUN echo 'https://dl-cdn.alpinelinux.org/alpine/v3.24/main/' > /etc/apk/repositories && \
-    echo 'https://dl-cdn.alpinelinux.org/alpine/v3.24/community/' >> /etc/apk/repositories
+RUN printf '%s\n%s\n' "${APK_MAIN_REPO}" "${APK_COMMUNITY_REPO}" > /etc/apk/repositories
 
 RUN apk add --no-cache \
     alpine-sdk \
@@ -35,10 +65,20 @@ WORKDIR /wheels
 COPY requirements.txt nc_requirements-21.txt /tmp/
 RUN python --version && pip --version && \
     pip install --no-cache-dir --upgrade pip==25.3 wheel && \
-    pip wheel --no-cache-dir -r /tmp/requirements.txt       -w /wheels && \
+    pip wheel --no-cache-dir -r /tmp/requirements.txt    -w /wheels && \
     pip wheel --no-cache-dir -r /tmp/nc_requirements-21.txt -w /wheels
 
 FROM python:3.10.21-alpine3.24@sha256:8d62622e4ad0e5adfd01efecd25a0a5ea571a22aaaeff481796ce10828d46504
+
+ARG APK_MAIN_REPO
+ARG APK_COMMUNITY_REPO
+ARG PIP_INDEX_URL
+ARG PIP_EXTRA_INDEX_URL
+ARG PIP_TRUSTED_HOST
+
+ENV PIP_INDEX_URL=${PIP_INDEX_URL} \
+    PIP_EXTRA_INDEX_URL=${PIP_EXTRA_INDEX_URL} \
+    PIP_TRUSTED_HOST=${PIP_TRUSTED_HOST}
 
 LABEL "maintainer"="Vadim Zelenevskii wortellen@gmail.com"
 
@@ -94,8 +134,7 @@ RUN mkdir -p "${CONFIGS_HOME}" && \
     mkdir -p "${MOUNT_CONFIGS_HOME}" && \
     mkdir -p "${MOUNT_CONFIGS_HOME}/custom"
 
-RUN echo 'https://dl-cdn.alpinelinux.org/alpine/v3.24/main/' > /etc/apk/repositories && \
-    echo 'https://dl-cdn.alpinelinux.org/alpine/v3.24/community/' >> /etc/apk/repositories && \
+RUN printf '%s\n%s\n' "${APK_MAIN_REPO}" "${APK_COMMUNITY_REPO}" > /etc/apk/repositories && \
     apk upgrade --no-cache && \
     apk add --no-cache \
     gettext-envsubst \

@@ -47,7 +47,7 @@ class SubworkflowStartRecoveryJob(base.MonitoringJob):
         with db_api.transaction():
             auth_ctx.set_ctx(
                 auth_ctx.MistralContext(
-                    user=None,
+                    user_id=None,
                     project_id=None,
                     auth_token=None,
                     is_admin=True
@@ -59,7 +59,7 @@ class SubworkflowStartRecoveryJob(base.MonitoringJob):
             for task_id in task_executions:
                 auth_ctx.set_ctx(
                     auth_ctx.MistralContext(
-                        user=None,
+                        user_id=None,
                         project_id=None,
                         auth_token=None,
                         is_admin=True
