@@ -38,6 +38,16 @@
       "allowedVersions": "<6.5"
     },
     {
+      "description": [
+        "Hold Netcracker/platform-ci-toolkit at f6faadd in .github/workflows/build.yml: its docker-buildx.yml at 4bcf3e76 runs the composite action helm-precheck, which pulls ghcr.io/netcracker/helm-precheck:latest and fails with 'not found' (exit code 125), so the multiplatform_build / prepare job cannot start",
+        "A digest pin lets allowedVersions compare as equal to the pinned commit, so this rule blocks the 4bcf3e76 digest and every later one while leaving f6faadd alone; this repository has no file the toolkit's helm-precheck step reads, so no workflow edit here fixes it",
+        "Lift this rule once ghcr.io/netcracker/helm-precheck:latest is published again (or the toolkit stops using it) and docker-buildx.yml at its tip runs clean on a probe branch"
+      ],
+      "matchFileNames": [".github/workflows/build.yml"],
+      "matchPackageNames": ["Netcracker/platform-ci-toolkit"],
+      "allowedVersions": "<=f6faadd4c83208d3b8ce442ef8117af0a5269387"
+    },
+    {
       "description": ["Skip our own images in Helm chart values: the release pipeline rewrites their tags and cannot handle pinned digests"],
       "matchManagers": ["helm-values"],
       "matchPackageNames": ["ghcr.io/netcracker/**"],
