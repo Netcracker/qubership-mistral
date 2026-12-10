@@ -38,6 +38,11 @@ on:
     types: [created]
   workflow_dispatch:
     inputs:
+      buildkitd-config:
+        description: "Optional path to the BuildKit daemon configuration in the ACT job"
+        type: string
+        default: ""
+        required: false
       publish_docker:
         description: "Publish image to ghcr.io"
         type: boolean
@@ -68,12 +73,13 @@ concurrency:
 
 jobs:
   multiplatform_build:
-    uses: Netcracker/platform-ci-toolkit/.github/workflows/docker-buildx.yml@f6faadd4c83208d3b8ce442ef8117af0a5269387 # main
+    uses: Netcracker/platform-ci-toolkit/.github/workflows/docker-buildx.yml@d29879ad9eb15a8157efb403878bcafccacb7ead # main
     permissions:
       contents: read
       packages: write
     with:
       config-path: .github/docker-build-config.json
+      buildkitd-config: ${{ inputs.buildkitd-config || '' }}
       publish_docker: ${{ inputs.publish_docker == true }}
       dry-run: ${{ inputs.dry-run == true }}
       tags: ${{ inputs.tags || '' }}
