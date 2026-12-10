@@ -32,6 +32,32 @@ Qubership Mistral is a workflow engine forked from OpenStack Mistral. Workflows 
 | `tests/robot/`, `tests/custom-actions/` | Robot Framework E2E suite and custom-action test images |
 | `releasenotes/notes/`, `doc/source/`, `custom_doc/` | Reno notes, Sphinx docs, user docs |
 | `agent-packages/` | APM packages for agent skills (see Generated Code) |
+| `mistral21/` | Mistral 21 build root: previous major |
+
+## Supported Versions
+
+Two majors live in this repository:
+
+| Version | Where | Support |
+|---------|-------|---------|
+| 22 (current) | repository root: `mistral/`, `config/`, `Dockerfile` | full |
+| 21 (previous) | `mistral21/` | security fixes and backports only |
+
+Rules that follow from having two trees:
+
+- New work targets the root tree. `mistral21/` changes only for backports and
+  security fixes, and needs its own commit — a fix for both trees is two commits.
+- The 21 image builds with the repository root as context, and every `COPY` in its
+  final stage is scoped to `mistral21/`. Do not add an unscoped `COPY .` to
+  `mistral21/Dockerfile`: it would put 22 code in the 21 image.
+- The two trees never share an environment. Both install a package named `mistral`;
+  each image installs exactly one tree.
+- Do not merge the two trees' migration chains. Each image migrates with its own
+  `mistral-db-manage`.
+- 21 → 22 upgrades are supported; 22 → 21 is not.
+- The chart and Operator are shared. The deployed version is chosen by
+  `mistral.dockerImage` via `deployDescriptor.mistralImage` in the delivery
+  descriptors, not by a chart switch.
 
 ## Compatibility Rules
 

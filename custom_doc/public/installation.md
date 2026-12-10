@@ -321,6 +321,15 @@ The general parameters used for the configurations are specified in the followin
 
 **Note**: If you want to deploy Mistral's manifest and use a different Mistral's docker image, use `mistralImage` instead of `mistral.dockerImage`.
 
+## Mistral Versions
+
+| Version | Image | Support |
+|---------|-------|---------|
+| 22.x (current) | `qubership-mistral` | full |
+| 21.x (previous) | `qubership-mistral-21` | security fixes&backports |
+
+Both versions ship from one branch and share this chart and Operator. To deploy 21.x, set `mistralImage` to the `qubership-mistral-21` image. Upgrade from 21.x to 22.x is supported; downgrade is not.
+
 ## Mistral Ingress Parameters
 
 The Mistral Ingress parameters used for the configurations are specified in the following table.

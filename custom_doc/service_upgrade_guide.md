@@ -58,6 +58,9 @@ Assumptions and limitations:
 
 * Downgrade (installation of version which is older than the installed one) is not supported.
 * Supported upgrade paths: upgrade to version 21.x and to version 22.x. Upgrading to 22.x is supported from 21.x.
+* Both 21.x and 22.x are shipped from a single branch and share one Operator. The version is selected by the
+  deployment descriptor; 21.x and 22.x carry separate database migration chains, so a deployment must not be moved
+  back to 21.x after it has run 22.x migrations. See `mistral21/README-MULTIVERSION.md`.
 * Upgrading from a version older than 21.x is not covered by this guide.
 * Review [Breaking Changes](#breaking-changes) before upgrading, especially when you skip from an older release.
 * Some actions may fail during upgrade. If the corresponding task has no `retry` policy, its execution may fail too.

@@ -18,11 +18,18 @@ The repository stucture is described below.
 - `./custom_doc` - internal documentation
 - `./doc` - opensource docs
 - `./mistral` - contains Mistral's source code 
+- `./mistral21` - Mistral 21 build root (previous major, security fixes only)
 - `./operator` - contains source code and build for mistral operator 
 - `./playbooks` - ansible playbooks
 - `./rally-jobs` - this directory contains rally tasks and plugins that are run by OpenStack CI
 - `./tests` - directory with junit and robot tests
 -  `./tools` - some tools
+
+## Versions
+
+The repository ships Mistral 22 (current) from the root and Mistral 21 (previous)
+from `./mistral21`. One Operator and one chart serve both. See
+[mistral21/README-MULTIVERSION.md](/mistral21/README-MULTIVERSION.md).
 
 ## How to Start
 
