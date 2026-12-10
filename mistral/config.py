@@ -824,49 +824,6 @@ oauth2_opts = [
     )
 ]
 
-k8s_sa_opts = [
-    cfg.StrOpt(
-        'audience',
-        default='netcracker',
-        help=_('Required audience ("aud" claim) of inbound ServiceAccount '
-               'tokens.')
-    ),
-]
-
-oauth2_opts = [
-    cfg.StrOpt(
-        'idp_url',
-        help=_('Identity provider URL')
-    ),
-    cfg.StrOpt(
-        'jwk_exp',
-        help=_('JSON Web Key RSA exponent')
-    ),
-    cfg.StrOpt(
-        'jwk_exp',
-        help=_('JSON Web Key RSA exponent')
-    ),
-    cfg.StrOpt(
-        'jwk_mod',
-        help=_('JSON Web Key RSA modules')
-    ),
-    cfg.StrOpt(
-        'security_profile',
-        choices=['prod', 'dev'],
-        default='dev',
-        help=_('Security in actions: "dev" - disable, "prod" - enable')
-    ),
-    cfg.StrOpt(
-        'client_id',
-        help=_('Public identifier for apps')
-    ),
-    cfg.StrOpt(
-        'client_secret',
-        help=_('Secret known only to the application and the '
-               'authorization server')
-    )
-]
-
 action_std_ssh_opts = [
     cfg.ListOpt(
         'allowed_proxy_commands',
