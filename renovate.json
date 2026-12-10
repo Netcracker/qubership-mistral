@@ -22,7 +22,9 @@
       "matchPackageNames": ["setuptools"],
       "matchFileNames": [
         "nc_requirements.txt",
+        "mistral21/nc_requirements-21.txt",
         "setup.py",
+        "mistral21/setup.py",
         "operator/bluegreen-agent/requirements.txt",
         "tests/robot/**"
       ],
@@ -34,7 +36,10 @@
         "matchPackageNames compares the normalized PyPI name, so the pattern is oslo-context, not oslo.context"
       ],
       "matchPackageNames": ["oslo-context"],
-      "matchFileNames": ["nc_requirements.txt"],
+      "matchFileNames": [
+        "nc_requirements.txt",
+        "mistral21/nc_requirements-21.txt"
+      ],
       "allowedVersions": "<6.5"
     },
     {
