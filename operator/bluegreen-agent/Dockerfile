@@ -4,7 +4,8 @@
 #   docker build --build-arg PIP_INDEX_URL=<mirror>/api/pypi/simple \
 #                -t qubership-mistral-operator-bluegreen-agent .
 
-FROM python:3.10.21-alpine3.24@sha256:8d62622e4ad0e5adfd01efecd25a0a5ea571a22aaaeff481796ce10828d46504
+# Python 3.11: uvicorn 0.55.0 and later require Python >=3.11.
+FROM python:3.11-alpine3.24@sha256:7fbad8e4652eae0186429a6f26cf5b23e27e8c6fd7ac4d0cfd7a6988cdeea1e1
 
 ARG PIP_INDEX_URL=https://pypi.org/simple
 
