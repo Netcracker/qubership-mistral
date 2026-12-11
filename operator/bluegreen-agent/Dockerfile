@@ -1,25 +1,12 @@
-# Pip index overrides for internal builds. The defaults are the public
-# upstreams, so `docker build .` without arguments is unchanged. Base images are
-# resolved through the Docker daemon registry mirror and stay literal here.
+# Package index overrides for internal builds. `docker build .` without arguments is unchanged.
+# Base images are resolved through the Docker daemon registry mirror and stay literal here.
 #
-# Internal build example:
-#   docker build \
-#     --build-arg PIP_INDEX_URL=<mirror>/api/pypi/simple \
-#     --build-arg PIP_TRUSTED_HOST=<mirror-host> \
-#     -t qubership-mistral-operator-bluegreen-agent .
-ARG PIP_INDEX_URL=https://pypi.org/simple
-ARG PIP_EXTRA_INDEX_URL
-ARG PIP_TRUSTED_HOST
+#   docker build --build-arg PIP_INDEX_URL=<mirror>/api/pypi/simple \
+#                -t qubership-mistral-operator-bluegreen-agent .
 
 FROM python:3.10.21-alpine3.24@sha256:8d62622e4ad0e5adfd01efecd25a0a5ea571a22aaaeff481796ce10828d46504
 
-ARG PIP_INDEX_URL
-ARG PIP_EXTRA_INDEX_URL
-ARG PIP_TRUSTED_HOST
-
-ENV PIP_INDEX_URL=${PIP_INDEX_URL} \
-    PIP_EXTRA_INDEX_URL=${PIP_EXTRA_INDEX_URL} \
-    PIP_TRUSTED_HOST=${PIP_TRUSTED_HOST}
+ARG PIP_INDEX_URL=https://pypi.org/simple
 
 WORKDIR /app
 
