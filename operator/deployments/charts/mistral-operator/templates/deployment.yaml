@@ -20,7 +20,7 @@ metadata:
 {{ toYaml . | indent 4 }}
 {{- end }}
 spec:
-  replicas: 1
+  replicas: "one"
   selector:
     matchLabels:
       name: mistral-operator
