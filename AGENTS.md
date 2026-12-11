@@ -101,7 +101,7 @@ Commands by trigger (all from the repo root, venv active):
 | `mistral/policies/` | `tox -e genpolicy` | exit 0 |
 | `agent-packages/**` | `apm install` | exit 0 (see Generated Code) |
 | `operator/src/**` | `pip install -r operator/build/requirements.txt pytest && (cd operator/src && python -m pytest tests/)` | exit 0, no failures |
-| `operator/deployments/charts/**` | `docker run --rm -v "$PWD:/ws:ro" ghcr.io/netcracker/helm-precheck:main /ws` (the same Helm precheck CI runs in the docker-buildx `prepare` job; it lints the chart and renders every `value-profiles/*` file with kubeconform validation) | exit 0 |
+| `operator/deployments/charts/**` | `act -W .github/workflows/tmp-helm-precheck-test.yml -j prepare workflow_dispatch` (runs the full GitHub workflow locally via [act](https://github.com/nektos/act); it lints the chart and renders every `value-profiles/*` file with kubeconform validation) | exit 0 |
 
 Robot tests are at `tests/robot/**`.
 
