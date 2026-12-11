@@ -98,7 +98,7 @@ jobs:
           fetch-depth: 0
       - name: "Update versions in values"
         id: update-versions
-        uses: netcracker/qubership-workflow-hub/actions/charts-values-update-action@7860be3b17e788ba26efe4ec4d699b4e786245b5 # v1.0.7
+        uses: netcracker/qubership-workflow-hub/actions/charts-values-update-action@bea3f70f0a42c5e19af0ab3d5ea2d64b9114730c # v3.1.0
         with:
           release-version: ${{ inputs.release }}
           config-file: .github/helm-charts-release-config.yaml
@@ -170,7 +170,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Upload Assets
-        uses: netcracker/qubership-workflow-hub/actions/assets-action@cf536587a99a23b3614aa4db4bdbf13cf36059b6 # v2.8.3
+        uses: netcracker/qubership-workflow-hub/actions/assets-action@bea3f70f0a42c5e19af0ab3d5ea2d64b9114730c # v3.1.0
         with:
           tag: ${{ inputs.release }}
           item-path: .cr-release-packages/*.tgz
