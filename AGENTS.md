@@ -101,7 +101,7 @@ Commands by trigger (all from the repo root, venv active):
 | `mistral/policies/` | `tox -e genpolicy` | exit 0 |
 | `agent-packages/**` | `apm install` | exit 0 (see Generated Code) |
 | `operator/src/**` | `pip install -r operator/build/requirements.txt pytest && (cd operator/src && python -m pytest tests/)` | exit 0, no failures |
-| `operator/deployments/charts/**` | `ct lint --config .github/ct.yaml --target-branch main` and `helm template mistral-operator operator/deployments/charts/mistral-operator` | both exit 0 |
+| `operator/deployments/charts/**` | `act -W .github/workflows/tmp-helm-precheck-test.yml -j prepare workflow_dispatch` (runs the full GitHub workflow locally via [act](https://github.com/nektos/act); it lints the chart and renders every `value-profiles/*` file with kubeconform validation) | exit 0 |
 
 Robot tests are at `tests/robot/**`.
 
@@ -111,4 +111,4 @@ Robot tests are at `tests/robot/**`.
 - [ ] `flake8` on changed `.py` files prints nothing
 - [ ] Regeneration run for every trigger in "Generated Code"; no ignored/sample file staged
 - [ ] No Backward Compatibility check shows a break; no Prohibited Actions grep prints anything
-- [ ] Chart changes: `ct lint` and `helm template` exit 0; operator changes: `pytest` exit 0
+- [ ] Chart changes: Helm precheck (`docker run` command in the Test Changes table) exit 0; operator changes: `pytest` exit 0
