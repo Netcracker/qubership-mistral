@@ -38,11 +38,6 @@ on:
     types: [created]
   workflow_dispatch:
     inputs:
-      buildkitd-config:
-        description: "Optional path to the BuildKit daemon configuration in the ACT job"
-        type: string
-        default: ""
-        required: false
       publish_docker:
         description: "Publish image to ghcr.io"
         type: boolean
@@ -68,18 +63,29 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('image-pr-{0}', github.ref) || format('image-run-{0}', github.run_id) }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: >-
+    ${{ github.event_name == 'pull_request' && format('image-pr-{0}', github.ref)
+      || (github.event_name == 'push' && github.ref != 'refs/heads/main' && github.event.deleted != true
+        && format('image-push-{0}', github.ref))
+      || format('image-run-{0}', github.run_id) }}
+  cancel-in-progress: >-
+    ${{ github.event_name == 'pull_request'
+      || (github.event_name == 'push' && github.ref != 'refs/heads/main' && github.event.deleted != true) }}
 
 jobs:
+  lint:
+    uses: Netcracker/platform-ci-toolkit/.github/workflows/lint.yml@111cb3d9434f5b1b0cf615ce458aa269aec7307e
+    permissions:
+      contents: read
+
   multiplatform_build:
-    uses: Netcracker/platform-ci-toolkit/.github/workflows/docker-buildx.yml@d29879ad9eb15a8157efb403878bcafccacb7ead # main
+    needs: lint
+    uses: Netcracker/platform-ci-toolkit/.github/workflows/docker-buildx.yml@111cb3d9434f5b1b0cf615ce458aa269aec7307e
     permissions:
       contents: read
       packages: write
     with:
       config-path: .github/docker-build-config.json
-      buildkitd-config: ${{ inputs.buildkitd-config || '' }}
       publish_docker: ${{ inputs.publish_docker == true }}
       dry-run: ${{ inputs.dry-run == true }}
       tags: ${{ inputs.tags || '' }}
