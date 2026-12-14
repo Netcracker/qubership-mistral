@@ -73,14 +73,14 @@ concurrency:
       || (github.event_name == 'push' && github.ref != 'refs/heads/main' && github.event.deleted != true) }}
 
 jobs:
-  lint:
-    uses: Netcracker/platform-ci-toolkit/.github/workflows/lint.yml@111cb3d9434f5b1b0cf615ce458aa269aec7307e
+  prechecks:
+    uses: Netcracker/platform-ci-toolkit/.github/workflows/prechecks.yml@9d4b0f5cac3b1f0253a1e75ec68ec33baf4e6f6a
     permissions:
       contents: read
 
   multiplatform_build:
-    needs: lint
-    uses: Netcracker/platform-ci-toolkit/.github/workflows/docker-buildx.yml@111cb3d9434f5b1b0cf615ce458aa269aec7307e
+    needs: prechecks
+    uses: Netcracker/platform-ci-toolkit/.github/workflows/docker-buildx.yml@9d4b0f5cac3b1f0253a1e75ec68ec33baf4e6f6a
     permissions:
       contents: read
       packages: write
