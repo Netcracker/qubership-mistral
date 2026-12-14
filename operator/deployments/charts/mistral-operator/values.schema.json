@@ -25,6 +25,15 @@
                 }
             }
         },
+        "mistral21": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "dockerImage": {
+                    "type": "string"
+                }
+            }
+        },
         "mistral": {
             "type": "object",
             "additionalProperties": false,

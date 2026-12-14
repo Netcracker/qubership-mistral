@@ -9,5 +9,6 @@ charts:
       - ghcr.io/netcracker/qubership-mistral-operator-bluegreen-agent-img:${release}
       - ghcr.io/netcracker/qubership-mistral-operator-transfer-img:${release}
       - ghcr.io/netcracker/qubership-mistral:${release}
+      - ghcr.io/netcracker/qubership-mistral-21:${release}
       - ghcr.io/netcracker/qubership-mistral-tests:${release}
       - ghcr.io/netcracker/qubership-disaster-recovery-daemon:v0.4.5
