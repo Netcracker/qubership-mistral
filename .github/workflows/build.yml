@@ -74,13 +74,15 @@ concurrency:
 
 jobs:
   prechecks:
-    uses: Netcracker/platform-ci-toolkit/.github/workflows/prechecks.yml@9d4b0f5cac3b1f0253a1e75ec68ec33baf4e6f6a
+    uses: Netcracker/platform-ci-toolkit/.github/workflows/prechecks.yml@fc8b8fab641428c177be67ac36a993bf0ab7028e
     permissions:
       contents: read
+    with:
+      skill-paths: agent-packages/troubleshoot-qubership-mistral/.apm/skills
 
   multiplatform_build:
     needs: prechecks
-    uses: Netcracker/platform-ci-toolkit/.github/workflows/docker-buildx.yml@9d4b0f5cac3b1f0253a1e75ec68ec33baf4e6f6a
+    uses: Netcracker/platform-ci-toolkit/.github/workflows/docker-buildx.yml@fc8b8fab641428c177be67ac36a993bf0ab7028e
     permissions:
       contents: read
       packages: write
