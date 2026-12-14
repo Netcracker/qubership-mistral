@@ -11,7 +11,7 @@ ARG PIP_INDEX_URL=https://pypi.org/simple
 # The build context of this image is the repository root, so .git is available and
 # the metadata is read from git. This stage is discarded; only version.json is
 # copied out of it, and the final stage copies mistral21/ exclusively.
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS gitmeta
+FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS gitmeta
 
 ARG APK_REPO
 
