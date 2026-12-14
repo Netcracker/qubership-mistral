@@ -17,6 +17,9 @@ operator:
       cpu: 100m
       memory: 300Mi
 
+mistral21:
+  dockerImage: "ghcr.io/netcracker/qubership-mistral-21:main"
+
 mistral:
   dockerImage: "ghcr.io/netcracker/qubership-mistral:main"
   cloudIntegrationEnabled: true

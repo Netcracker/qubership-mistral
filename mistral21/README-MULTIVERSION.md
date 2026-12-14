@@ -114,6 +114,16 @@ Version is chosen by the deployment descriptor in
 The Operator, blue-green agent, disaster-recovery daemon and test images are shared
 by both descriptors; 22 requires no change to any of them.
 
+### Release pinning of the 21 image
+
+The chart's `mistral.dockerImage` carries the 22 image. The 21 image is pinned through
+`mistral21.dockerImage` in `values.yaml`. The chart templates do not read it. It exists
+so that `.github/helm-charts-release-config.yaml` can rewrite its tag at release, and
+so that the delivery pipeline (`PROD.Platform.HA/mistral-operator`) can replace the
+`qubership-mistral-21:main` tag in `delivery/mistral/21.0.0/description.yaml` with the
+release tag. Keep the image name in `values.yaml`, the release config and the
+descriptor identical.
+
 ## Upgrades
 
 **21 → 22 is supported. 22 → 21 is not.** A 22 deployment may run database
