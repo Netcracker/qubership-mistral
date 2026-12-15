@@ -80,8 +80,9 @@ the same environment: each Docker image installs exactly one tree.
 
 ## Dependency updates
 
-`renovate.json` caps `setuptools` below 82 and `oslo.context` below 6.5 for files in
-**both** trees, because both would break the 21 build. 21 still receives normal and
+`renovate.json` caps `setuptools` below 82 for files in **both** trees, and
+`oslo.context` below 6.5 for the 21 tree only (6.5.0+ needs Python >=3.11, and the 21
+image still builds on Python 3.10; the 22 tree is on Python 3.13). 21 still receives normal and
 security updates: Renovate updates each file independently, so a bump for 22 does
 not reach 21 and vice versa. The two trees may therefore drift, which is intended —
 21 is a supported previous major, not a frozen copy.

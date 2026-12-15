@@ -32,12 +32,11 @@
     },
     {
       "description": [
-        "Keep oslo.context below 6.5: 6.5.0+ requires Python >=3.11 and the images build on Python 3.10",
+        "Keep oslo.context below 6.5 for mistral21: 6.5.0+ requires Python >=3.11 and the 21 image builds on Python 3.10",
         "matchPackageNames compares the normalized PyPI name, so the pattern is oslo-context, not oslo.context"
       ],
       "matchPackageNames": ["oslo-context"],
       "matchFileNames": [
-        "nc_requirements.txt",
         "mistral21/nc_requirements-21.txt"
       ],
       "allowedVersions": "<6.5"
