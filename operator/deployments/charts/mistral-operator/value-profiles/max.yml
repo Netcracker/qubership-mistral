@@ -1,0 +1,106 @@
+name: mistral-service
+mistral:
+  tls:
+    enabled: true
+    secretName: mistral-tls-secret
+    generateCerts:
+      enabled: true
+      certProvider: cert-manager
+      clusterIssuerName: qa-clusterissuer
+      duration: 365
+    services:
+      api:
+        enabled: true
+      monitoring:
+        enabled: true
+      postgres:
+        sslmode: verify-full
+      rabbitmq:
+        enabled: true
+      kafka:
+        enabled: false
+  ingress:
+    enabled: true
+    host: mistral-mistral-ci.saas-rnd-cap-02.managed.netcracker.cloud
+mistralCommonParams:
+  securityProfile: dev
+  postgres:
+    dbName: mistral_tls_new
+    host: pg-patroni.postgres-tls.svc
+    port: "5432"
+  rabbit:
+    host: rabbitmq.rabbitmq-tls.svc
+    port: "5671"
+    vhost: mistral_tls_new
+  kafkaNotifications:
+    enabled: false
+    host: kafka.kafka-service
+    topic: mistral_vl
+    consumerGroupId: mistral_vl_notification
+    topicPartitionsCount: 1
+    securityEnabled: true
+  auth:
+    enable: false
+secrets:
+  kafkaSaslPlainUsername: client
+  kafkaSaslPlainPassword: client
+  idpRegistrationToken: i8KehVla3yYOuN7C9bESIrLkLjt6TRu9
+  pgAdminPassword: paSSw0rd
+  pgAdminUser: postgres
+  pgPassword: mistral_operator
+  pgUser: mistral_operator
+  rabbitAdminPassword: admin
+  rabbitAdminUser: admin
+  rabbitPassword: admin
+  rabbitUser: admin
+mistralMonitoring:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 350Mi
+    limits:
+      cpu: 500m
+      memory: 350Mi
+  prometheusEnabled: "True"
+integrationTests:
+  enabled: true
+  runTestsOnly: false
+  waitTestResultOnJob: true
+  mistralReadyTimeout: 500
+  runAsUser: 5000
+ESCAPE_SEQUENCE: "true"
+CLOUD_CORE_INTEGRATION_ENABLED: "False"
+DCL_CONFIG_ARGOCD_WAIT_TIMEOUT: 20
+mistralApi:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 350Mi
+    limits:
+      cpu: 500m
+      memory: 350Mi
+mistralEngine:
+  resources:
+    requests:
+      cpu: 250m
+      memory: 750Mi
+    limits:
+      cpu: 750m
+      memory: 750Mi
+mistralExecutor:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 350Mi
+    limits:
+      cpu: 500m
+      memory: 350Mi
+mistralNotifier:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 350Mi
+    limits:
+      cpu: 500m
+      memory: 350Mi

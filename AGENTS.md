@@ -32,6 +32,32 @@ Qubership Mistral is a workflow engine forked from OpenStack Mistral. Workflows 
 | `tests/robot/`, `tests/custom-actions/` | Robot Framework E2E suite and custom-action test images |
 | `releasenotes/notes/`, `doc/source/`, `custom_doc/` | Reno notes, Sphinx docs, user docs |
 | `agent-packages/` | APM packages for agent skills (see Generated Code) |
+| `mistral21/` | Mistral 21 build root: previous major |
+
+## Supported Versions
+
+Two majors live in this repository:
+
+| Version | Where | Support |
+|---------|-------|---------|
+| 22 (current) | repository root: `mistral/`, `config/`, `Dockerfile` | full |
+| 21 (previous) | `mistral21/` | security fixes and backports only |
+
+Rules that follow from having two trees:
+
+- New work targets the root tree. `mistral21/` changes only for backports and
+  security fixes, and needs its own commit — a fix for both trees is two commits.
+- The 21 image builds with the repository root as context, and every `COPY` in its
+  final stage is scoped to `mistral21/`. Do not add an unscoped `COPY .` to
+  `mistral21/Dockerfile`: it would put 22 code in the 21 image.
+- The two trees never share an environment. Both install a package named `mistral`;
+  each image installs exactly one tree.
+- Do not merge the two trees' migration chains. Each image migrates with its own
+  `mistral-db-manage`.
+- 21 → 22 upgrades are supported; 22 → 21 is not.
+- The chart and Operator are shared. The deployed version is chosen by
+  `mistral.dockerImage` via `deployDescriptor.mistralImage` in the delivery
+  descriptors, not by a chart switch.
 
 ## Compatibility Rules
 
@@ -101,7 +127,7 @@ Commands by trigger (all from the repo root, venv active):
 | `mistral/policies/` | `tox -e genpolicy` | exit 0 |
 | `agent-packages/**` | `apm install` | exit 0 (see Generated Code) |
 | `operator/src/**` | `pip install -r operator/build/requirements.txt pytest && (cd operator/src && python -m pytest tests/)` | exit 0, no failures |
-| `operator/deployments/charts/**` | `ct lint --config .github/ct.yaml --target-branch main` and `helm template mistral-operator operator/deployments/charts/mistral-operator` | both exit 0 |
+| `operator/deployments/charts/**` | `act -W .github/workflows/tmp-helm-precheck-test.yml -j prepare workflow_dispatch` (runs the full GitHub workflow locally via [act](https://github.com/nektos/act); it lints the chart and renders every `value-profiles/*` file with kubeconform validation) | exit 0 |
 
 Robot tests are at `tests/robot/**`.
 
@@ -111,4 +137,4 @@ Robot tests are at `tests/robot/**`.
 - [ ] `flake8` on changed `.py` files prints nothing
 - [ ] Regeneration run for every trigger in "Generated Code"; no ignored/sample file staged
 - [ ] No Backward Compatibility check shows a break; no Prohibited Actions grep prints anything
-- [ ] Chart changes: `ct lint` and `helm template` exit 0; operator changes: `pytest` exit 0
+- [ ] Chart changes: Helm precheck (`docker run` command in the Test Changes table) exit 0; operator changes: `pytest` exit 0

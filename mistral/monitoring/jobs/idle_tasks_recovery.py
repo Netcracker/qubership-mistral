@@ -42,7 +42,7 @@ class IdleTasksRecoveryJob(base.MonitoringJob):
     def execute(self):
         auth_ctx.set_ctx(
             auth_ctx.MistralContext(
-                user=None,
+                user_id=None,
                 project_id=None,
                 auth_token=None,
                 is_admin=True
@@ -67,7 +67,7 @@ class IdleTasksRecoveryJob(base.MonitoringJob):
         for task_ex in task_executions:
             auth_ctx.set_ctx(
                 auth_ctx.MistralContext(
-                    user=None,
+                    user_id=None,
                     project_id=None,
                     auth_token=None,
                     is_admin=True

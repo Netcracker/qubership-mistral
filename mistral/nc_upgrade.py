@@ -525,7 +525,12 @@ if not CONF._args:
                                     title='Command',
                                     help='Available commands',
                                     handler=add_command_parsers)
-    CONF.register_cli_opt(command_opt)
+    try:
+        CONF.register_cli_opt(command_opt)
+    except cfg.ArgsAlreadyParsedError:
+        #Imported after CONF was already parsed (e.g. by the unit-testbase class).
+        # The sub-command CLI is only needed when running via main(), where the import happens before parsing.
+        pass
 
 if __name__ == '__main__':
     sys.exit(main())

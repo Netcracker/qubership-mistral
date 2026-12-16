@@ -501,7 +501,7 @@ Find mistral tests image in open source values.
 {{- end -}}
 
 {{/*
-Find blue-green agent image in open source values.
+Find mistral bluegreen agent image in open source values.
 */}}
 {{- define "mistral.blueGreenAgentImage" -}}
   {{- printf "%s" .Values.bluegreenAgent.image -}}

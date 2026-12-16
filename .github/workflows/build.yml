@@ -68,7 +68,7 @@ concurrency:
 
 jobs:
   multiplatform_build:
-    uses: Netcracker/platform-ci-toolkit/.github/workflows/docker-buildx.yml@f6faadd4c83208d3b8ce442ef8117af0a5269387 # main
+    uses: Netcracker/platform-ci-toolkit/.github/workflows/docker-buildx.yml@7fe153be315dff0db4a295ed73526d19e6489923 # main
     permissions:
       contents: read
       packages: write
