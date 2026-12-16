@@ -26,7 +26,6 @@ from kubernetes.client import V1ObjectMeta, V1EnvVar, V1Container, V1PodSpec, \
 
 import mistral_constants as MC
 from rabbitmq_helper import ExchangeDeleteError, RabbitMQHelper
-from dbaas_helper import DBaaSHelper
 
 logging.basicConfig(
     filename='/proc/1/fd/1',
