@@ -5,7 +5,7 @@
 #                -t qubership-mistral-operator .
 ARG PIP_INDEX_URL=https://pypi.org/simple
 
-FROM python:3.10.21-alpine3.24@sha256:8d62622e4ad0e5adfd01efecd25a0a5ea571a22aaaeff481796ce10828d46504 AS wheelhouse
+FROM python:3.15.2-alpine3.25@sha256:1142f8d998f17781f98d18136dfa8f0793e30694ef1d495f3b64490b0efc570c AS wheelhouse
 
 ARG PIP_INDEX_URL
 
@@ -16,7 +16,7 @@ COPY build/requirements.txt requirements.txt
 RUN pip install --no-cache-dir --upgrade pip==25.3 wheel && \
     pip wheel --no-cache-dir -r requirements.txt    -w /wheels
 
-FROM python:3.10.21-alpine3.24@sha256:8d62622e4ad0e5adfd01efecd25a0a5ea571a22aaaeff481796ce10828d46504
+FROM python:3.15.2-alpine3.25@sha256:1142f8d998f17781f98d18136dfa8f0793e30694ef1d495f3b64490b0efc570c
 
 ARG PIP_INDEX_URL
 
