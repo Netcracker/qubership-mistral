@@ -18,6 +18,16 @@
   ],
   "packageRules": [
     {
+      "description": [
+        "Keep the Python Docker base images on the current Python 3.10 line: allow 3.10.x patch updates",
+        "and digest updates while restricting major and minor version upgrades."
+      ],
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["python"],
+      "matchUpdateTypes": ["minor", "major"],
+      "enabled": false
+    },
+    {
       "description": ["Keep setuptools below 82: it removed pkg_resources, which mistral-lib 3.0.0 needs"],
       "matchPackageNames": ["setuptools"],
       "matchFileNames": [
