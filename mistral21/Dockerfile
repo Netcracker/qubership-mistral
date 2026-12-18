@@ -34,7 +34,7 @@ RUN BRANCH=$(git rev-parse --abbrev-ref HEAD) && \
     printf '{"git": {"branch": "%s", "id": "%s", "time": "%s"}, "mistral": {"version": "21.0.0"}}\n' \
         "$BRANCH" "$ID" "$COMMIT_DATE" > /repo/version.json
 
-FROM python:3.10.21-alpine3.24@sha256:8d62622e4ad0e5adfd01efecd25a0a5ea571a22aaaeff481796ce10828d46504 AS wheelhouse
+FROM python:3.13.18-alpine3.24@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e AS wheelhouse
 
 ARG APK_REPO
 ARG PIP_INDEX_URL
@@ -68,7 +68,7 @@ RUN python --version && pip --version && \
     pip wheel --no-cache-dir -r /tmp/requirements.txt    -w /wheels && \
     pip wheel --no-cache-dir -r /tmp/nc_requirements-21.txt -w /wheels
 
-FROM python:3.10.21-alpine3.24@sha256:8d62622e4ad0e5adfd01efecd25a0a5ea571a22aaaeff481796ce10828d46504
+FROM python:3.13.18-alpine3.24@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e
 
 ARG APK_REPO
 ARG PIP_INDEX_URL
