@@ -12,3 +12,4 @@ jobs:
       service_branch: 'main'
       pipeline_branch: '47f21b45831991a2bf46eb82db1da26e6b748761' # v1.21.2 renovate: depName=Netcracker/qubership-test-pipelines
       scope: 'nightly'
+
