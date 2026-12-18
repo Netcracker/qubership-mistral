@@ -157,6 +157,7 @@ jobs:
           release_name_template: "{{ .Version }}"
           skip_existing: true
           skip_upload: true
+          mark_as_latest: false
         env:
           CR_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
 
