@@ -13,10 +13,12 @@ RUN python --version && pip --version
 
 WORKDIR /wheels
 COPY build/requirements.txt requirements.txt
-RUN pip install --no-cache-dir --upgrade pip==25.3 wheel && \
+RUN pip install --no-cache-dir --upgrade pip==26.2.2 wheel && \
     pip wheel --no-cache-dir -r requirements.txt    -w /wheels
 
 FROM python:3.13.18-alpine3.24@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e
+
+RUN apk upgrade --no-cache libcrypto3 libssl3 busybox busybox-binsh ssl_client sqlite-libs
 
 ARG PIP_INDEX_URL
 
@@ -29,7 +31,7 @@ COPY build/user_setup /usr/local/bin
 COPY build/entrypoint /usr/local/bin
 
 COPY --from=wheelhouse /wheels /wheels
-RUN pip install --no-cache-dir --upgrade pip==25.3 wheel && \
+RUN pip install --no-cache-dir --upgrade pip==26.2.2 wheel && \
     pip install --no-cache-dir --no-index --find-links=/wheels -r requirements.txt
 
 # RUN pip install --upgrade pip==23.3 "setuptools==70.0.0"

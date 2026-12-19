@@ -19,7 +19,7 @@
   "packageRules": [
     {
       "description": [
-        "Keep the Python Docker base images on the current Python 3.10 line: allow 3.10.x patch updates",
+        "Keep the Python Docker base images on the current Python 3.13 line: allow 3.13.x patch updates",
         "and digest updates while restricting major and minor version upgrades."
       ],
       "matchDatasources": ["docker"],
