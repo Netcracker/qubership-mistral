@@ -8,7 +8,7 @@
 ARG APK_REPO=""
 ARG PIP_INDEX_URL=https://pypi.org/simple
 
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS gitmeta
+FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc  AS gitmeta
 
 ARG APK_REPO
 
@@ -31,7 +31,7 @@ RUN BRANCH=$(git rev-parse --abbrev-ref HEAD) && \
     printf '{"git": {"branch": "%s", "id": "%s", "time": "%s"}, "mistral": {"version": "22.0.0"}}\n' \
         "$BRANCH" "$ID" "$COMMIT_DATE" > /repo/version.json
 
-FROM python:3.13.18-alpine3.24@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e AS wheelhouse
+FROM python:3.13.18-alpine3.25@sha256:8f4d8ec8d5b2dfa4e337d6d8daf296a1f71203635ba2a1986873e3f617ec8391 AS wheelhouse
 
 ARG APK_REPO
 ARG PIP_INDEX_URL
@@ -61,11 +61,11 @@ RUN apk add --no-cache \
 WORKDIR /wheels
 COPY requirements.txt nc_requirements.txt /tmp/
 RUN python --version && pip --version && \
-    pip install --no-cache-dir --upgrade pip==25.3 wheel && \
+    pip install --no-cache-dir --upgrade pip==26.2.2 wheel && \
     pip wheel --no-cache-dir -r /tmp/requirements.txt    -w /wheels && \
     pip wheel --no-cache-dir -r /tmp/nc_requirements.txt -w /wheels
 
-FROM python:3.13.18-alpine3.24@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e
+FROM python:3.13.18-alpine3.25@sha256:8f4d8ec8d5b2dfa4e337d6d8daf296a1f71203635ba2a1986873e3f617ec8391
 
 ARG APK_REPO
 ARG PIP_INDEX_URL
@@ -149,7 +149,7 @@ COPY --from=gitmeta /repo/version.json /opt/mistral/version.json
 
 COPY requirements.txt nc_requirements.txt ./
 COPY --from=wheelhouse /wheels /wheels
-RUN pip install --no-cache-dir --upgrade pip==25.3 wheel && \
+RUN pip install --no-cache-dir --upgrade pip==26.2.2 wheel && \
     pip install --no-cache-dir --no-index --find-links=/wheels -r requirements.txt && \
     pip install --no-cache-dir --no-index --find-links=/wheels -r nc_requirements.txt && \
     pip install --no-dependencies --no-cache-dir --no-build-isolation -e $MISTRAL_HOME --config-settings editable_mode=compat && \
