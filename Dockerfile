@@ -59,13 +59,46 @@ RUN apk add --no-cache \
     librdkafka-dev
 
 WORKDIR /wheels
-COPY requirements.txt nc_requirements.txt /tmp/
+COPY requirements.txt nc_requirements.txt test-requirements.txt /tmp/
 RUN python --version && pip --version && \
     pip install --no-cache-dir --upgrade pip==26.2.2 wheel && \
     pip wheel --no-cache-dir -r /tmp/requirements.txt    -w /wheels && \
-    pip wheel --no-cache-dir -r /tmp/nc_requirements.txt -w /wheels
+    pip wheel --no-cache-dir -r /tmp/nc_requirements.txt -w /wheels && \
+    pip wheel --no-cache-dir -r /tmp/test-requirements.txt -w /wheels
 
-FROM python:3.13.18-alpine3.25@sha256:8f4d8ec8d5b2dfa4e337d6d8daf296a1f71203635ba2a1986873e3f617ec8391
+# Unit tests stage
+FROM python:3.13.18-alpine3.25@sha256:8f4d8ec8d5b2dfa4e337d6d8daf296a1f71203635ba2a1986873e3f617ec8391 AS unit-tests
+
+ARG APK_REPO
+ARG PIP_INDEX_URL
+
+SHELL ["/bin/sh", "-c"]
+ENV PBR_VERSION="22.0.0"
+
+RUN set -eu; \
+    if [ -n "$APK_REPO" ]; then \
+      alpine_release="$(cat /etc/alpine-release)"; \
+      apk_mirror="${APK_REPO%/}/v${alpine_release%.*}"; \
+      printf '%s\n' "$apk_mirror/main" "$apk_mirror/community" > /etc/apk/repositories; \
+    fi; \
+    apk add --no-cache librdkafka libuv libpq bash
+
+WORKDIR /opt/mistral
+
+COPY . /opt/mistral
+COPY --from=wheelhouse /wheels /wheels
+
+RUN pip install --no-cache-dir --upgrade pip==26.2.2 wheel && \
+    pip install --no-cache-dir --no-index --find-links=/wheels -r requirements.txt && \
+    pip install --no-cache-dir --no-index --find-links=/wheels -r nc_requirements.txt && \
+    pip install --no-cache-dir --no-index --find-links=/wheels -r test-requirements.txt && \
+    pip install --no-dependencies --no-cache-dir --no-build-isolation -e /opt/mistral --config-settings editable_mode=compat
+
+
+RUN bash tools/prepare_db.sh sqlite && \
+    stestr run --color
+
+FROM unit-tests
 
 ARG APK_REPO
 ARG PIP_INDEX_URL

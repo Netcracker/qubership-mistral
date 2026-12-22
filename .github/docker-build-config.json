@@ -39,9 +39,12 @@
         "etc/",
         "requirements.txt",
         "nc_requirements.txt",
+        "test-requirements.txt",
         "setup.py",
         "setup.cfg",
-        "opensource_version.py"
+        "opensource_version.py",
+        ".stestr.conf",
+        "tools/prepare_db.sh"
       ]
     },
     {
