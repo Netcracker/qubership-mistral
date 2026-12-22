@@ -14,28 +14,24 @@ RUN python --version && pip --version
 WORKDIR /wheels
 COPY build/requirements.txt requirements.txt
 RUN pip install --no-cache-dir --upgrade pip==26.2.2 wheel && \
-    pip wheel --no-cache-dir -r requirements.txt    -w /wheels && \
-    pip wheel --no-cache-dir pytest                -w /wheels
+    pip wheel --no-cache-dir -r requirements.txt    -w /wheels
 
-# Unit tests  stage
-FROM python:3.13.18-alpine3.24@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e AS unit-tests
-
-ARG PIP_INDEX_URL
+# Unit tests stage
+FROM wheelhouse AS unit-tests
 
 WORKDIR /opt/operator-src
+RUN pip install --no-cache-dir --no-index --find-links=/wheels -r /wheels/requirements.txt && \
+    pip freeze > /tmp/constraints.txt && \
+    pip install --no-cache-dir -c /tmp/constraints.txt pytest==8.4.2
 
-COPY build/requirements.txt /tmp/requirements.txt
-COPY --from=wheelhouse /wheels /wheels
-RUN pip install --no-cache-dir --upgrade pip==26.2.2 wheel && \
-    pip install --no-cache-dir --no-index --find-links=/wheels -r /tmp/requirements.txt && \
-    pip install --no-cache-dir --no-index --find-links=/wheels pytest
+COPY src/ src/
+COPY deploy/cr.yaml deploy/cr.yaml
+RUN PYTHONPATH=/opt/operator-src/src pytest -q src/tests && \
+    touch /tmp/tests-passed
 
-COPY src/ /opt/operator-src/src/
-COPY deploy/cr.yaml /opt/operator-src/deploy/cr.yaml
+FROM python:3.13.18-alpine3.24@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e
 
-RUN PYTHONPATH=/opt/operator-src/src pytest -q /opt/operator-src/src/tests
-
-FROM unit-tests
+COPY --from=unit-tests /tmp/tests-passed /tmp/tests-passed
 
 
 ARG PIP_INDEX_URL
