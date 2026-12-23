@@ -65,7 +65,27 @@ RUN python --version && pip --version && \
     pip wheel --no-cache-dir -r /tmp/requirements.txt    -w /wheels && \
     pip wheel --no-cache-dir -r /tmp/nc_requirements.txt -w /wheels
 
+# Unit tests stage
+FROM wheelhouse AS unit-tests
+
+ENV PBR_VERSION="22.0.0"
+RUN apk add --no-cache bash
+WORKDIR /opt/mistral
+
+COPY requirements.txt nc_requirements.txt test-requirements.txt ./
+RUN pip install --no-cache-dir --no-index --find-links=/wheels -r requirements.txt -r nc_requirements.txt && \
+    pip freeze > /tmp/constraints.txt && \
+    pip install --no-cache-dir -c /tmp/constraints.txt -r test-requirements.txt
+
+COPY . .
+RUN pip install --no-cache-dir --no-deps --no-build-isolation -e . --config-settings editable_mode=compat && \
+    bash tools/prepare_db.sh sqlite && \
+    stestr run --color && \
+    touch /tmp/tests-passed
+
 FROM python:3.13.18-alpine3.25@sha256:8f4d8ec8d5b2dfa4e337d6d8daf296a1f71203635ba2a1986873e3f617ec8391
+
+COPY --from=unit-tests /tmp/tests-passed /tmp/tests-passed
 
 ARG APK_REPO
 ARG PIP_INDEX_URL
