@@ -13,6 +13,12 @@
 #  License for the specific language governing permissions and limitations
 #  under the License.
 
+# NOTE(amorin)
+# Hardcode the threading backend to avoid using eventlet until this will
+# eventually become the default
+import oslo_service.backend as service_backend
+service_backend.init_backend(service_backend.BackendType.THREADING)
+
 import os
 
 from alembic import config as alembic_cfg
