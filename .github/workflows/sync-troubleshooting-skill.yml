@@ -25,7 +25,7 @@ jobs:
           persist-credentials: false
 
       - name: Sync troubleshooting doc into skill
-        uses: netcracker/qubership-workflow-hub/actions/sync-files-action@cf536587a99a23b3614aa4db4bdbf13cf36059b6  # v2.8.3
+        uses: netcracker/qubership-workflow-hub/actions/sync-files-action@4db2f6be38c74391f8206c813febc187f2b7afeb  # v3.3.0
         with:
           files: |
             [
