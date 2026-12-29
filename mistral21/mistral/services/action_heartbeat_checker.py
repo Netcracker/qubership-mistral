@@ -93,6 +93,10 @@ def handle_expired_actions():
 
                 auth_ctx.set_ctx(
                     auth_ctx.MistralContext(
+                        user_id=None,
+                        project_id=None,
+                        auth_token=None,
+                        is_admin=True,
                         root_execution_id=root_execution_id
                     )
                 )
