@@ -1,0 +1,70 @@
+@startuml
+title Mistral DBaaS integration (declarative)
+autonumber
+
+participant "mistral-operator" as MO
+participant "dbaas-operator" as DO
+participant "dbaas-aggregator" as AG
+database "PostgreSQL" as PG
+
+note over MO, DO : CRs are applied and their status read through the Kubernetes API
+
+MO -> DO : Apply DatabaseSecretClaim
+DO -> AG : Look up by classifier
+AG --> DO : Found or not found
+DO --> MO : Claim status
+
+alt Claim Ready (in DBaaS)
+    MO -> DO : Apply ExternalDatabase
+    DO -> AG : Register as external
+    alt 409 (A: internal)
+        AG --> DO : Rejected, not externally managed
+        DO --> MO : AggregatorRejected 409
+    else Success (B: external)
+        AG --> DO : Registered
+        DO --> MO : Ready
+        MO -> DO : Apply DatabaseMigration (assumed)
+        DO -> AG : Migrate to internal
+        AG --> DO : Migrated
+        DO --> MO : Ready
+    end
+else DatabaseNotFound (not in DBaaS)
+    opt Not a create event
+        MO -> PG : Check for tables
+        PG --> MO : Result
+    end
+    alt Not a create event and has tables (C: legacy)
+        MO -> DO : Apply ExternalDatabase
+        DO -> AG : Register as external
+        AG --> DO : Registered
+        DO --> MO : Ready
+        MO -> DO : Apply DatabaseMigration (assumed)
+        DO -> AG : Migrate to internal
+        AG --> DO : Migrated
+        DO --> MO : Ready
+    else Create event, or no legacy data (D: new)
+        MO -> DO : Apply InternalDatabase
+        DO -> AG : Create database
+        AG -> PG : Create database and user
+        AG --> DO : Created
+        DO --> MO : Ready
+    else Cannot connect (proposed change)
+        note over MO : Retry later, create nothing
+    end
+end
+
+opt ExternalDatabase was applied (A, B, C)
+    MO -> DO : Delete ExternalDatabase
+end
+
+opt Migration ran (B, C)
+    MO -> DO : Refresh DatabaseSecretClaim
+end
+
+DO -> AG : Get connection properties
+AG --> DO : Connection properties
+DO --> MO : Claim Ready, Secret written
+MO -> MO : Read Secret, patch mistral-secret and ConfigMap
+note over MO : Patch on a create event or if values changed
+
+@enduml
