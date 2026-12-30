@@ -112,6 +112,14 @@ def _deployment_helper(m2m_mode, cloudcore=False):
     spec['mistral']['cloudCoreIntegrationEnabled'] = cloudcore
     spec['mistralCommonParams']['auth'] = _wrap(
         {'enable': True, 'type': 'keycloak-oidc'})
+    spec['integrationTests'] = _wrap({
+        'enabled': False,
+        'dockerImage': 'ghcr.io/netcracker/qubership-mistral-tests:main',
+        'waitTestResultOnJob': False,
+        'waitTestResultTimeout': 900,
+        'runTestsOnly': False,
+        'runBenchmarks': False,
+    })
 
     h = KubernetesHelper.__new__(KubernetesHelper)
     h._workspace = 'test-ns'

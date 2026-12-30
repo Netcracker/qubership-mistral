@@ -611,7 +611,7 @@ class KubernetesHelper:
             }, kubernetes_prefix=server), name=name, namespace=self._workspace)
         mistral_image = self._spec['mistral']['dockerImage']
         image_pull_policy = 'Always' if 'latest' in mistral_image.lower() \
-            else self._spec['mistral']['imagePullPolicy']
+            else self._spec['mistral'].get('imagePullPolicy') or 'IfNotPresent'
 
         container_resources = \
             V1ResourceRequirements(
@@ -766,7 +766,7 @@ class KubernetesHelper:
                     resource_field_ref=V1ResourceFieldSelector(
                         resource="limits.memory",
                         container_name=name,
-                        divisor=0))),
+                        divisor="0"))),
             V1EnvVar(
                 name='DBAAS_AGENT_URL',
                 value_from=V1EnvVarSource(
