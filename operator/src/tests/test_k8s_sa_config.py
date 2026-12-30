@@ -220,3 +220,48 @@ def test_idp_secret_only_when_keycloak_is_used(mode, creds_source, mounted):
     assert _env(pod_spec, 'IDP_CREDS_SOURCE') == [creds_source]
     assert ('mistral-client-credentials' in
             [v.name for v in pod_spec.volumes]) is mounted
+
+
+AFFINITY = {
+    'podAntiAffinity': {
+        'preferredDuringSchedulingIgnoredDuringExecution': [{
+            'podAffinityTerm': {
+                'labelSelector': {'matchExpressions': [{
+                    'key': 'name', 'operator': 'In', 'values': ['mistral-api'],
+                }]},
+                'topologyKey': 'kubernetes.io/hostname',
+            },
+            'weight': 1,
+        }],
+    },
+}
+
+TOPOLOGY_SPREAD = [{
+    'maxSkew': 1,
+    'topologyKey': 'kubernetes.io/hostname',
+    'whenUnsatisfiable': 'ScheduleAnyway',
+    'labelSelector': {'matchExpressions': [{
+        'key': 'name', 'operator': 'In', 'values': ['mistral-api'],
+    }]},
+}]
+
+
+def test_affinity_and_topology_spread_constraints_are_deserialized():
+    """The CR affinity/soft-spread blocks reach the pod spec as models."""
+    h = _deployment_helper('legacy')
+    h._spec['mistralApi']['affinity'] = _wrap(AFFINITY)
+    h._spec['mistralApi']['topologySpreadConstraints'] = _wrap(
+        TOPOLOGY_SPREAD)
+
+    pod_spec = h.generate_deployment_config_body(
+        'mistral-api', MC.SERVICES_NAME_TO_SERVER['mistral-api']).spec \
+        .template.spec
+
+    terms = pod_spec.affinity.pod_anti_affinity \
+        .preferred_during_scheduling_ignored_during_execution
+    assert terms[0].weight == 1
+    assert terms[0].pod_affinity_term.topology_key == \
+        'kubernetes.io/hostname'
+    assert pod_spec.topology_spread_constraints[0].max_skew == 1
+    assert pod_spec.topology_spread_constraints[0].topology_key == \
+        'kubernetes.io/hostname'

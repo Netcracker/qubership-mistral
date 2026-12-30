@@ -45,6 +45,7 @@ class FakeKubeResponse:
     def __init__(self, obj):
         import json
         self.data = json.dumps(obj)
+        self.content_type = 'application/json'
 
 
 class KubernetesHelper:
@@ -62,6 +63,11 @@ class KubernetesHelper:
         self._custom_objects_api = client.CustomObjectsApi(self._api_client)
         self.spec_hash = ''
         logger.info("configuration is: %s", str(spec))
+
+    def deserialize(self, obj, sandbox_type):
+        """Deserializes a CR spec section into a kubernetes client model."""
+        return self._api_client.deserialize(
+            FakeKubeResponse(obj).data, sandbox_type, 'application/json')
 
     def get_container_security_context(self):
         return V1SecurityContext(allow_privilege_escalation=False,
@@ -826,18 +832,15 @@ class KubernetesHelper:
         affinity = None
 
         if 'affinity' in self._spec[server]:
-            affinity = self._api_client.deserialize(
-                FakeKubeResponse(self._spec[server]['affinity']),
-                'V1Affinity'
-            )
+            affinity = self.deserialize(
+                self._spec[server]['affinity'], sandbox_type='V1Affinity')
 
         topology_spread_constraints = None
 
         if 'topologySpreadConstraints' in self._spec[server]:
-            topology_spread_constraints = self._api_client.deserialize(
-                FakeKubeResponse(self._spec[server]['topologySpreadConstraints']),
-                'list[V1TopologySpreadConstraint]'
-            )
+            topology_spread_constraints = self.deserialize(
+                self._spec[server]['topologySpreadConstraints'],
+                sandbox_type='List[V1TopologySpreadConstraint]')
 
         mounts = [
             V1VolumeMount(
