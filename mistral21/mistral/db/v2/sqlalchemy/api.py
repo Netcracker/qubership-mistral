@@ -1507,7 +1507,10 @@ def get_accepted_executions_indexes(id, workflow, accepted, session=None):
         "AND task_execution_id=:task_ex_id"
     )
 
-    query = b.get_engine().execute(sql, {'task_ex_id': id})
+    # NOTE: SQLAlchemy 2.x removed Engine.execute(), so the statement has
+    # to go through the session's connection. It also makes the read part
+    # of the transaction this method already runs in.
+    query = session.execute(sql, {'task_ex_id': id})
     rows = query.fetchall()
 
     return [(row[0], row[1]) for row in rows]
