@@ -40,13 +40,17 @@ ENV WORKDIR=/opt/operator/ \
     USER_UID=1001 \
     USER_NAME=mistral-operator
 
+RUN apk upgrade --no-cache
+
 COPY build/requirements.txt requirements.txt
 COPY build/user_setup /usr/local/bin
 COPY build/entrypoint /usr/local/bin
 
 COPY --from=wheelhouse /wheels /wheels
 RUN pip install --no-cache-dir --upgrade pip==26.2.2 wheel && \
-    pip install --no-cache-dir --no-index --find-links=/wheels -r requirements.txt
+    pip install --no-cache-dir --no-index --find-links=/wheels -r requirements.txt && \
+    pip uninstall -y pip && \
+    rm -f /usr/local/lib/python3.13/ensurepip/_bundled/pip-*.whl
 
 
 COPY src/ ${WORKDIR}/

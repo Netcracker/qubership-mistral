@@ -61,7 +61,7 @@ RUN apk add --no-cache \
 WORKDIR /wheels
 COPY requirements.txt nc_requirements.txt /tmp/
 RUN python --version && pip --version && \
-    pip install --no-cache-dir --upgrade pip==26.2.2 wheel && \
+    pip install --no-cache-dir --upgrade pip==26.3.1 wheel && \
     pip wheel --no-cache-dir -r /tmp/requirements.txt    -w /wheels && \
     pip wheel --no-cache-dir -r /tmp/nc_requirements.txt -w /wheels
 
@@ -169,7 +169,7 @@ COPY --from=gitmeta /repo/version.json /opt/mistral/version.json
 
 COPY requirements.txt nc_requirements.txt ./
 COPY --from=wheelhouse /wheels /wheels
-RUN pip install --no-cache-dir --upgrade pip==26.2.2 wheel && \
+RUN pip install --no-cache-dir --upgrade pip==26.3.1 wheel && \
     pip install --no-cache-dir --no-index --find-links=/wheels -r requirements.txt && \
     pip install --no-cache-dir --no-index --find-links=/wheels -r nc_requirements.txt && \
     pip install --no-dependencies --no-cache-dir --no-build-isolation -e $MISTRAL_HOME --config-settings editable_mode=compat && \
