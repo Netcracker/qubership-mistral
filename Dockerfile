@@ -176,6 +176,8 @@ RUN pip install --no-cache-dir --upgrade pip==26.3.1 wheel && \
     cp -r $MISTRAL_HOME/config/* $CONFIGS_HOME && \
     chmod -R 777 $CONFIGS_HOME && chmod 777 $CONFIGS_HOME
 
+RUN rm -f /usr/local/lib/python3.13/ensurepip/_bundled/pip-*.whl
+
 # RUN pip install --upgrade pip==23.3 "setuptools==70.0.0"
 
 RUN python -c "import uuid; print(uuid.uuid4())" > \
