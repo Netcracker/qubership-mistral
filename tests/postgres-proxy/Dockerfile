@@ -1,4 +1,4 @@
-FROM haproxy:1.9.16-alpine@sha256:1ce3536f2a9ad53f1ccb953c23146e88e9bb138b74f38dae03e9494140a643cf
+FROM haproxy:3.5.0-alpine@sha256:e2f143f24f03c0139b94fb8a5bc833e8921c895baec9eb598b643924d51c2e68
 
 ENV CONF_DIR=/usr/local/etc/haproxy/ \
     PROXY_PORT=5433 \
